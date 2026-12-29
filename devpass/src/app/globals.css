@@ -1,26 +1,191 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-sora), sans-serif;
+  --font-sans: var(--font-geist-sans), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  --color-primary: #9B2F00;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #C2410C;
+  --color-on-primary-container: #FFECE7;
+  --color-secondary: #006A63;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #99EFE5;
+  --color-on-secondary-container: #006F67;
+  --color-tertiary: #0051AF;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #0069DE;
+  --color-on-tertiary-container: #ECF0FF;
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+  --color-background: #FDF9F3;
+  --color-on-background: #1C1C18;
+  --color-surface: #FDF9F3;
+  --color-surface-dim: #DDDAD4;
+  --color-surface-bright: #FDF9F3;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F7F3ED;
+  --color-surface-container: #F1EDE7;
+  --color-surface-container-high: #EBE8E2;
+  --color-surface-container-highest: #E6E2DC;
+  --color-on-surface: #1C1C18;
+  --color-surface-variant: #FFDBD0;
+  --color-on-surface-variant: #59413A;
+  --color-outline: #8D7168;
+  --color-outline-variant: #E1BFB5;
+  --color-inverse-surface: #31302D;
+  --color-inverse-on-surface: #F4F0EA;
+  --color-inverse-primary: #FFB59D;
+
+  --container-page: 75rem;
+  --spacing-gutter-xs: 0.25rem;
+  --spacing-gutter-sm: 0.5rem;
+  --spacing-gutter-md: 1rem;
+  --spacing-gutter-lg: 1.5rem;
+  --spacing-gutter-xl: 2rem;
+  --spacing-section: 4rem;
+  --spacing-page-margin: 1.5rem;
+
+  --radius-control: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-panel: 1rem;
+  --ease-state: ease-out;
+  --ease-accordion: cubic-bezier(0.2, 0, 0, 1);
+
+  --text-display-lg: 3rem;
+  --text-display-lg--line-height: 3.375rem;
+  --text-display-lg--font-weight: 700;
+  --text-display-lg--letter-spacing: -0.025em;
+
+  --text-display-lg-mobile: 2rem;
+  --text-display-lg-mobile--line-height: 2.375rem;
+  --text-display-lg-mobile--font-weight: 700;
+  --text-display-lg-mobile--letter-spacing: -0.02em;
+
+  --text-headline-lg: 2rem;
+  --text-headline-lg--line-height: 2.5rem;
+  --text-headline-lg--font-weight: 700;
+  --text-headline-lg--letter-spacing: -0.02em;
+
+  --text-headline-md: 1.5rem;
+  --text-headline-md--line-height: 2rem;
+  --text-headline-md--font-weight: 600;
+  --text-headline-md--letter-spacing: -0.015em;
+
+  --text-headline-sm: 1.25rem;
+  --text-headline-sm--line-height: 1.75rem;
+  --text-headline-sm--font-weight: 600;
+  --text-headline-sm--letter-spacing: -0.01em;
+
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.5rem;
+  --text-title-md--font-weight: 600;
+  --text-title-md--letter-spacing: 0em;
+
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.625rem;
+  --text-body-lg--font-weight: 400;
+  --text-body-lg--letter-spacing: 0em;
+
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.375rem;
+  --text-body-md--font-weight: 400;
+  --text-body-md--letter-spacing: 0em;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--font-weight: 600;
+  --text-label-lg--letter-spacing: 0.01em;
+
+  --text-label-sm: 0.75rem;
+  --text-label-sm--line-height: 1rem;
+  --text-label-sm--font-weight: 600;
+  --text-label-sm--letter-spacing: 0.02em;
+
+  --text-mono-md: 0.8125rem;
+  --text-mono-md--line-height: 1.125rem;
+  --text-mono-md--font-weight: 500;
+  --text-mono-md--letter-spacing: 0em;
+
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1rem;
+  --text-mono-sm--font-weight: 500;
+  --text-mono-sm--letter-spacing: 0.02em;
+}
+
+/* O tema claro é o padrão do Stitch. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  .dark {
+    color-scheme: dark;
+    --color-primary: #FFB59D;
+    --color-on-primary: #5D1800;
+    --color-primary-container: #C2410C;
+    --color-on-primary-container: #FFECE7;
+    --color-secondary: #80D5CB;
+    --color-on-secondary: #003733;
+    --color-secondary-container: #007068;
+    --color-on-secondary-container: #9AF0E5;
+    --color-tertiary: #ADC6FF;
+    --color-on-tertiary: #002E69;
+    --color-tertiary-container: #0069DE;
+    --color-on-tertiary-container: #ECF0FF;
+    --color-error: #FFB4AB;
+    --color-on-error: #690005;
+    --color-error-container: #93000A;
+    --color-on-error-container: #FFDAD6;
+    --color-background: #141310;
+    --color-on-background: #E6E2DC;
+    --color-surface: #141310;
+    --color-surface-dim: #141310;
+    --color-surface-bright: #3A3935;
+    --color-surface-container-lowest: #0F0E0B;
+    --color-surface-container-low: #1C1C18;
+    --color-surface-container: #20201C;
+    --color-surface-container-high: #2B2A26;
+    --color-surface-container-highest: #363531;
+    --color-on-surface: #E6E2DC;
+    --color-surface-variant: #59413A;
+    --color-on-surface-variant: #E1BFB5;
+    --color-outline: #A88A81;
+    --color-outline-variant: #59413A;
+    --color-inverse-surface: #E6E2DC;
+    --color-inverse-on-surface: #31302D;
+    --color-inverse-primary: #AC3400;
+  }
+
+  body {
+    @apply bg-background text-on-background font-sans text-body-lg;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-primary;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility page-container {
+  @apply mx-auto w-full px-gutter-md;
+  max-width: calc(var(--container-page) + 2 * var(--spacing-page-margin));
+
+  @media (width >= 48rem) {
+    @apply px-page-margin;
+  }
+}
+
+@utility duration-state {
+  transition-duration: 120ms;
+}
+
+@utility duration-accordion {
+  transition-duration: 220ms;
 }
