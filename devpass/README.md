@@ -1,10 +1,10 @@
 # DevPass · React Pro
 
-Checkout de um curso fictício com escolha de plano, formulário de identificação e simulação de Pix. O projeto usa uma única página com três etapas, do catálogo à resposta do pagamento. A navegação e a validação funcionam no navegador.
+Checkout de um curso fictício com escolha de plano, formulário de identificação e simulação de Pix. A compra fica em uma página, do catálogo ao resultado. Uma segunda página apresenta os testes autenticados da gateway.
 
 **Modo da entrega** — Demonstração local. Não há cobrança, matrícula, QR Code pagável ou confirmação financeira. O teste da API de staging é independente da página.
 
-[Curso no desktop](docs/curso.png) · [Curso no celular](docs/mobile.png) · [Checkout](docs/checkout.png)
+[Curso no desktop](docs/curso.png) · [Curso no celular](docs/mobile.png) · [Checkout](docs/checkout.png) · [Resultado](docs/resultado.png) · [Testes da gateway](docs/gateway.png)
 
 ## Executar
 
@@ -21,9 +21,10 @@ Acesse [localhost:3000](http://localhost:3000). A demonstração funciona sem ar
 
 1. Abra a ementa e experimente os módulos com Enter. Em **Planos**, use as setas para alternar entre Starter (R$ 49,90), Pro (R$ 99,90) e Ultimate (R$ 149,90). Confira o valor no resumo.
 2. No checkout, envie os campos vazios ou um endereço de e-mail incompleto. O foco volta para o primeiro campo com erro. Use **Preencher exemplo** para inserir dados fictícios.
-3. Mantenha **Pagamento iniciado** e pressione **Simular Pix**. Durante a espera, planos e envio ficam bloqueados. Após a resposta pendente, use **Cancelar simulação** e **Voltar ao pedido**. Confira se os dados permanecem no formulário.
+3. Mantenha **Pagamento iniciado** e pressione **Simular Pix**. Durante a espera, planos e envio ficam bloqueados. No resultado, use **Copiar código** para copiar o texto fictício. Ele começa com `PIX-SEM-VALOR-DEMO-` e não é um Pix pagável. Expanda **Dados técnicos da simulação** para conferir o identificador local, o valor e o status. Use **Cancelar simulação** e **Voltar ao pedido**. Confira se os dados permanecem no formulário.
 4. Escolha outro cenário e repita o envio. O cenário de sucesso apenas mostra uma prévia, sem liberar o curso. Recusa e falha permitem voltar ao pedido. A interrupção de conexão indica resultado desconhecido e não dispara reenvio.
 5. Altere o plano depois de uma tentativa. O valor e os benefícios mudam e o resultado anterior não se aplica ao novo pedido. Recarregar a página reinicia o fluxo.
+6. Clique em **Ver testes da gateway** no resumo ou no resultado. O [relatório de staging](http://localhost:3000/gateway/) abre em outra aba. Expanda as linhas para consultar os cenários e os detalhes de cada resposta.
 
 ## Gateway Juntos Se Faz
 
@@ -41,9 +42,22 @@ O [enunciado](https://www.juntosefaz.com.br/testevagafrontend) restringe a integ
 
 1. Se o arquivo ainda não existir, copie `.env.example` para `.env` nesta pasta.
 2. Preencha apenas `JSF_STAGING_TOKEN` com o token de staging, sem o prefixo Bearer. Mantenha o arquivo fora do Git. Não use `NEXT_PUBLIC_`, que incluiria o valor no JavaScript distribuído.
-3. Execute `npm run test:gateway`. Esse comando faz uma chamada externa ao staging com cliente fictício, plano Pro e Pix. Não força aprovação e não imprime credenciais. Sem token, termina com instruções antes de acessar a rede.
+3. Execute `npm run test:gateway`. Esse comando faz cinco chamadas ao staging com dados fictícios. Sem token, termina com instruções antes de acessar a rede. A aplicação e os testes locais funcionam sem a credencial.
+4. Confira o arquivo [results.json](src/app/gateway/results.json) e o relatório em `/gateway/`. Para atualizar uma exportação estática, execute `npm run build` novamente antes de servir `out/`.
 
-O comando roda no terminal e termina após o teste. Ele não fornece uma API para a aplicação. Preencher a variável não muda o modo do navegador. O caminho autenticado depende de uma credencial válida e não foi validado nesta entrega.
+O relatório registra a última execução completa. Em 29/12/2026 as cinco respostas corresponderam aos cenários esperados.
+
+| Operação de teste | Parâmetro do cenário | HTTP | Resultado |
+| --- | --- | --- | --- |
+| Criar Pix do Pro por R$ 99,90 | Sem `status` | 201 | `pending` |
+| Solicitar exemplo de aprovação | `approved` | 201 | `approved` |
+| Solicitar exemplo de recusa | `declined` | 201 | `declined` |
+| Solicitar exemplo de falha | `failed` | 201 | `failed` |
+| Cancelar usando o ID do primeiro teste | `POST /payments/:id/cancel` | 200 | `cancelled` |
+
+As quatro criações usam `POST /payments`. Os cenários são independentes. A aprovação solicitada explicitamente apenas verifica o contrato da API. O Pix de teste não movimenta dinheiro. O cancelamento usa o identificador da primeira resposta, mas o staging não verifica a transição de estado.
+
+O script valida as respostas com Zod e registra somente horário, valor, cenário, HTTP, duração, sufixo do ID e presença do marcador Pix de teste. Se uma chamada falha na validação, o comando sinaliza erro e conserva o relatório anterior. Nenhuma credencial, nome, e-mail ou código Pix recebido é incluído no relatório. A tela exibe uma captura dos testes, sem ler a conta nem fazer consultas em tempo real.
 
 ## Organização
 
@@ -56,7 +70,8 @@ O comando roda no terminal e termina após o teste. Ele não fornece uma API par
 | `src/app/components/` | Componentes React, acessibilidade, tipografia e formatação BRL |
 | `src/payment/contract.ts` | Validação Zod de entradas e respostas, conversão para reais, tratamento de HTTP |
 | `src/payment/demo.ts` | Respostas locais controladas, sem rede |
-| `scripts/check-gateway.ts` | Teste opcional em Node com credencial de staging |
+| `scripts/check-gateway.ts` e `scripts/staging.ts` | Testes em Node, validação das respostas e seleção dos campos públicos |
+| `src/app/gateway/` | Página estática de resultados e registro da última execução completa |
 
 Next.js com App Router gera HTML estático. React mantém o estado local em memória. TypeScript descreve os dados e Zod verifica valores em tempo de execução. O tema do Tailwind CSS 4 fica em `src/app/globals.css`. Sora, Geist e Geist Mono são empacotadas localmente.
 
@@ -77,6 +92,8 @@ Os testes unitários usam o módulo de testes do Node com tsx. O Playwright serv
 
 ## Uso de inteligência artificial
 
-- Google Stitch gerou as referências visuais para desktop e celular, o guia de estilos e a imagem do instrutor.
-- ChatGPT auxiliou no planejamento e na interpretação do desafio. Codex implementou o tema, os componentes e a montagem das telas a partir do esboço do projeto, o fluxo da compra, o contrato, a demonstração, o teste de staging, os testes automatizados e a documentação.
-- A revisão assistida incluiu a leitura da documentação da gateway, verificação do preflight, inspeção de capturas no Chrome, lint, checagem de tipos, testes unitários e de navegador e exportação estática. A verificação automática de acessibilidade cobre parte das regras e não substitui uma auditoria manual.
+**Design e planejamento.** Usei o Google Stitch para criar as referências de desktop e celular, o guia visual e a imagem do instrutor. Com o ChatGPT, discuti a organização do projeto, os requisitos do desafio e as restrições da integração de pagamentos.
+
+**Desenvolvimento.** Iniciei o projeto em Next.js e esbocei a página do curso no `ProductTemplate`. A partir desse esboço e das referências do Stitch, o Codex configurou o tema do Tailwind, criou os componentes React e montou as telas. Também implementou a seleção de planos, a validação com Zod, os estados do Pix e o teste de contrato da gateway. Configurei o token de staging no meu ambiente local.
+
+**Revisão, testes e documentação.** O Codex comparou o contrato com a documentação da gateway, inspecionou capturas do Chrome e preparou e executou os testes automatizados. A validação incluiu ESLint, checagem de tipos, build estático, cenários com respostas controladas e testes de navegador com Playwright e axe. O Codex também implementou o relatório dos cinco testes autenticados e documentou a instalação, os cenários e a separação entre o checkout local e as chamadas ao staging.
