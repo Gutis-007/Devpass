@@ -36,6 +36,7 @@ export function ProductTemplate() {
           { label: "O curso", href: "#curso" },
           { label: "Conteúdo", href: "#conteudo" },
           { label: "Planos", href: "#planos" },
+          { label: "Testes da gateway", href: "/gateway/" },
         ]}
       />
       <main className="page-container grid gap-10 py-6 lg:gap-section lg:py-12">

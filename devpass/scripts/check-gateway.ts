@@ -1,4 +1,5 @@
-import { createOrder, initiate } from "../src/payment/contract";
+import { mkdir, writeFile } from "node:fs/promises";
+import { CheckError, runChecks } from "./staging";
 
 // Teste manual isolado do bundle web. Não atende requisições do navegador.
 async function checkGateway() {
@@ -11,12 +12,8 @@ async function checkGateway() {
     return;
   }
 
-  const order = createOrder("pro", {
-    name: "Cliente Teste",
-    email: "teste@example.com",
-  });
-  const result = await initiate(order, (body) =>
-    fetch("https://www.juntosefaz.com.br/gateway/api/v1/payments", {
+  const report = await runChecks((path, body) =>
+    fetch("https://www.juntosefaz.com.br/gateway/api/v1" + path, {
       method: "POST",
       redirect: "error",
       signal: AbortSignal.timeout(10000),
@@ -28,12 +25,28 @@ async function checkGateway() {
     }),
   );
 
-  if ("message" in result) {
-    console.error(result.message);
-    process.exitCode = 1;
-  } else {
-    console.log("Resposta simulada do staging validada.", result.status);
+  for (const check of report.checks) {
+    console.log(check.status, check.http, check.elapsedMs + " ms");
   }
+  const output = JSON.stringify(report, null, 2) + "\n";
+  if (output.includes(token))
+    throw new Error("Relatório contém valor restrito");
+  await mkdir("src/app/gateway", { recursive: true });
+  await writeFile("src/app/gateway/results.json", output);
+  console.log(
+    "Relatório atualizado. Para atualizar a exportação, execute npm run build.",
+  );
 }
 
-void checkGateway();
+checkGateway().catch((error: unknown) => {
+  // Nunca registre cabeçalhos, JSON retornado ou a mensagem bruta do fetch.
+  const reason =
+    error instanceof CheckError
+      ? error.message
+      : "Verifique a conexão, a configuração e o contrato.";
+  console.error(
+    "Teste incompleto. O relatório anterior não foi atualizado.",
+    reason,
+  );
+  process.exitCode = 1;
+});

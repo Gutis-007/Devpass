@@ -29,7 +29,7 @@ export function createOrder(planId: string, customer: Customer) {
   } as const;
 }
 
-type Order = ReturnType<typeof createOrder>;
+export type Order = ReturnType<typeof createOrder>;
 export type Transport = (order: Order) => Promise<Response>;
 
 const responseSchema = z.object({
@@ -42,7 +42,19 @@ const responseSchema = z.object({
   currency: z.literal("BRL"),
   method: z.literal("pix"),
   reference: z.string(),
+  pix_code: z.string().optional(),
 });
+
+export function parsePayment(order: Order, body: unknown) {
+  const parsed = responseSchema.safeParse(body);
+  if (
+    !parsed.success ||
+    parsed.data.amount !== order.amount ||
+    parsed.data.reference !== order.reference
+  )
+    return null;
+  return parsed.data;
+}
 
 const messages: Record<number, string> = {
   400: "Revise os dados do pedido.",
@@ -71,15 +83,10 @@ export async function initiate(
       const message = messages[response.status];
       return message ? { status: "failed", message } : uncertain;
     }
-    const parsed = responseSchema.safeParse(await response.json());
-    if (
-      !parsed.success ||
-      parsed.data.amount !== order.amount ||
-      parsed.data.reference !== order.reference
-    )
-      return uncertain;
+    const payment = parsePayment(order, await response.json());
+    if (!payment) return uncertain;
 
-    switch (parsed.data.status) {
+    switch (payment.status) {
       case "approved":
         return { status: "success" };
       case "declined":

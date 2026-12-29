@@ -1,0 +1,41 @@
+{
+  "testedAt": "2026-12-29T03:50:08.880Z",
+  "amount": 99.9,
+  "checks": [
+    {
+      "status": "pending",
+      "http": 201,
+      "elapsedMs": 388,
+      "idSuffix": "d73a6f",
+      "hasTestPix": true
+    },
+    {
+      "status": "approved",
+      "http": 201,
+      "elapsedMs": 257,
+      "idSuffix": "530166",
+      "hasTestPix": true
+    },
+    {
+      "status": "declined",
+      "http": 201,
+      "elapsedMs": 189,
+      "idSuffix": "9f0eb3",
+      "hasTestPix": true
+    },
+    {
+      "status": "failed",
+      "http": 201,
+      "elapsedMs": 174,
+      "idSuffix": "7be33b",
+      "hasTestPix": true
+    },
+    {
+      "status": "cancelled",
+      "http": 200,
+      "elapsedMs": 186,
+      "idSuffix": "d73a6f",
+      "hasTestPix": false
+    }
+  ]
+}
