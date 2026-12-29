@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Badge } from "../ui/badge";
+import { Icon } from "../ui/icons";
 
 const states = {
   loading: "Iniciando pagamento…",
@@ -30,16 +30,26 @@ export function PaymentStatus({
       : states[status];
 
   return (
-    <div className="grid justify-items-start gap-3 rounded-card border border-outline-variant bg-surface-container-low p-4">
-      <Badge variant="neutral">
+    <div className="grid gap-3">
+      <p className="text-label-sm text-on-surface-variant">
         {mode === "demo" ? "Demonstração local" : "Sandbox"} • Sem cobrança real
-      </Badge>
-      <div role={error ? "alert" : "status"} aria-atomic="true">
-        <p
-          className={`text-title-md ${error ? "text-error" : status === "success" ? "text-secondary" : "text-on-surface"}`}
-        >
-          {title}
-        </p>
+      </p>
+      <div
+        role={error ? "alert" : "status"}
+        aria-atomic="true"
+        className={`flex items-center gap-3 ${error ? "text-error" : status === "success" ? "text-secondary" : "text-on-surface"}`}
+      >
+        <Icon
+          name={
+            error || status === "cancelled"
+              ? "cross"
+              : status === "success"
+                ? "check"
+                : "clock"
+          }
+          className="size-7"
+        />
+        <h3 className="text-headline-sm md:text-headline-md">{title}</h3>
       </div>
       {children}
     </div>

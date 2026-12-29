@@ -6,46 +6,36 @@ import {
   CustomerFields,
   Icon,
   OrderSummary,
-  PaymentStatus,
   Price,
   SectionHeading,
   type Plan,
 } from "../components";
 import { course } from "../catalog";
+import { createOrder, customerSchema } from "@/payment/contract";
 import {
-  createOrder,
-  customerSchema,
-  initiate,
-  type PaymentResult,
-} from "@/payment/contract";
-import { demoTransport, scenarios, type Scenario } from "@/payment/demo";
-
-type Attempt = PaymentResult | { status: "loading" | "cancelled" };
+  simulate,
+  scenarios,
+  type Scenario,
+  type Attempt,
+} from "@/payment/demo";
+import {
+  PaymentResultPanel,
+  ReportLink,
+} from "../components/checkout/payment-result";
 
 type CheckoutProps = {
   plan: Plan;
-  onBusy: (busy: boolean) => void;
+  attempt: Attempt;
+  setAttempt: (attempt: Attempt) => void;
 };
 
-export function Checkout({ plan, onBusy }: CheckoutProps) {
+export function Checkout({ plan, attempt, setAttempt }: CheckoutProps) {
   const [errors, setErrors] = useState<{ name?: string; email?: string }>({});
-  const [attempt, setAttempt] = useState<(Attempt & { planId: string }) | null>(
-    null,
-  );
   const [scenario, setScenario] = useState<Scenario>("pending");
   const inFlight = useRef(false);
-  const resultPanel = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const result = attempt?.planId === plan.id ? attempt : null;
-  const busy = result?.status === "loading";
-
-  // Uma tentativa só descreve o plano enviado. Os campos continuam no formulário.
-  if (attempt && attempt.planId !== plan.id) setAttempt(null);
-
-  function show(next: Attempt) {
-    setAttempt({ ...next, planId: plan.id });
-    requestAnimationFrame(() => resultPanel.current?.focus());
-  }
+  const busy = attempt?.status === "loading";
+  const result = attempt && attempt.status !== "loading" ? attempt : null;
 
   function edit() {
     setAttempt(null);
@@ -56,7 +46,7 @@ export function Checkout({ plan, onBusy }: CheckoutProps) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (inFlight.current || result) return;
+    if (inFlight.current || attempt) return;
     const form = event.currentTarget;
     const parsed = customerSchema.safeParse(
       Object.fromEntries(new FormData(form)),
@@ -79,14 +69,12 @@ export function Checkout({ plan, onBusy }: CheckoutProps) {
 
     const order = createOrder(plan.id, parsed.data);
     inFlight.current = true;
-    onBusy(true);
     setErrors({});
-    setAttempt({ status: "loading", planId: plan.id });
+    setAttempt({ status: "loading" });
     try {
-      show(await initiate(order, demoTransport(scenario)));
+      setAttempt(await simulate(order, scenario));
     } finally {
       inFlight.current = false;
-      onBusy(false);
     }
   }
 
@@ -112,11 +100,21 @@ export function Checkout({ plan, onBusy }: CheckoutProps) {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div id="checkout-title">
           <SectionHeading eyebrow="Checkout">
-            Finalize seu pedido
+            {result ? "Resultado da simulação" : "Finalize seu pedido"}
           </SectionHeading>
         </div>
-        <Badge dot>Demonstração local • Sem cobrança real</Badge>
+        {!result && <Badge dot>Demonstração local • Sem cobrança real</Badge>}
       </div>
+      {result && (
+        <PaymentResultPanel
+          plan={plan}
+          result={result}
+          onReturn={edit}
+          onCancel={() =>
+            setAttempt({ status: "cancelled", id: result.id, response: null })
+          }
+        />
+      )}
       <noscript>Ative o JavaScript para testar a simulação de Pix.</noscript>
       <form
         method="post"
@@ -131,16 +129,16 @@ export function Checkout({ plan, onBusy }: CheckoutProps) {
             setErrors({ ...errors, [field]: undefined });
           }
         }}
-        className="grid items-start gap-6 lg:grid-cols-12"
+        className={result ? "hidden" : "grid items-start gap-6 lg:grid-cols-12"}
       >
         <div className="grid min-w-0 gap-4 lg:col-span-7">
           <Card className="grid gap-4">
-            <CustomerFields errors={errors} disabled={!!result} />
+            <CustomerFields errors={errors} disabled={!!attempt} />
             <div className="flex flex-wrap items-center justify-between gap-2 text-body-md">
               <p className="text-on-surface-variant">
                 Use apenas dados fictícios.
               </p>
-              {!result && (
+              {!attempt && (
                 <button
                   type="button"
                   onClick={fillExample}
@@ -158,7 +156,7 @@ export function Checkout({ plan, onBusy }: CheckoutProps) {
               <div className="flex-1">
                 <p className="text-title-md">Pix</p>
                 <p className="text-body-md text-on-surface-variant">
-                  Simulação sem QR Code ou transferência.
+                  Código demonstrativo sem valor de pagamento.
                 </p>
               </div>
               <Icon name="check" className="size-5 text-secondary" />
@@ -169,7 +167,7 @@ export function Checkout({ plan, onBusy }: CheckoutProps) {
               </label>
               <select
                 id="scenario"
-                disabled={!!result}
+                disabled={!!attempt}
                 value={scenario}
                 onChange={(event) =>
                   setScenario(event.target.value as Scenario)
@@ -197,67 +195,28 @@ export function Checkout({ plan, onBusy }: CheckoutProps) {
                   </li>
                 ))}
             </ul>
-            {!result || busy ? (
-              <>
-                <Button type="submit" isLoading={busy}>
-                  {busy ? (
-                    "Iniciando simulação…"
-                  ) : (
-                    <>
-                      Simular Pix de <Price cents={plan.cents} />
-                      <Icon name="arrow" />
-                    </>
-                  )}
-                </Button>
-                <p role="status" className="sr-only">
-                  {busy && "Iniciando simulação"}
-                </p>
-              </>
-            ) : (
-              <div
-                ref={resultPanel}
-                tabIndex={-1}
-                className="grid gap-3 rounded-card"
-                aria-label="Resultado da demonstração"
-                role="group"
-              >
-                <PaymentStatus status={result.status} mode="demo">
-                  <p className="text-body-md">
-                    {result.status === "pending" &&
-                      "Pix iniciado em demonstração. Nenhuma transferência será realizada."}
-                    {result.status === "success" &&
-                      "Esta é uma prévia da confirmação. Nenhum valor foi pago e nenhum acesso foi emitido."}
-                    {result.status === "declined" &&
-                      "A tentativa foi recusada no cenário escolhido. Volte ao pedido para testar outro resultado."}
-                    {result.status === "cancelled" &&
-                      "A simulação terminou. Seus dados continuam no formulário."}
-                    {"message" in result && result.message}
-                  </p>
-                </PaymentStatus>
-                {result.status === "pending" ? (
-                  <Button
-                    variant="outline"
-                    onClick={() => show({ status: "cancelled" })}
-                  >
-                    Cancelar simulação
-                  </Button>
-                ) : (
-                  <Button onClick={edit}>
-                    {result.status === "unknown"
-                      ? "Encerrar demonstração"
-                      : "Voltar ao pedido"}
-                  </Button>
-                )}
-              </div>
-            )}
-            {!busy && (
+            <Button type="submit" isLoading={busy}>
+              {busy ? (
+                "Iniciando simulação…"
+              ) : (
+                <>
+                  Simular Pix de <Price cents={plan.cents} />
+                  <Icon name="arrow" />
+                </>
+              )}
+            </Button>
+            <span role="status" className="sr-only">
+              {busy && "Iniciando simulação"}
+            </span>
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <a
                 href="#planos"
-                className="justify-self-center text-label-lg text-primary underline underline-offset-4"
+                className="text-label-lg text-primary underline underline-offset-4"
               >
                 Alterar plano
               </a>
-            )}
+              <ReportLink />
+            </div>
           </OrderSummary>
         </div>
       </form>

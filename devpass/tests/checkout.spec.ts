@@ -117,3 +117,78 @@ test("acessibilidade da página inicial e do formulário com erros", async ({
   await page.getByRole("button", { name: /Simular Pix/ }).click();
   await audit();
 });
+
+for (const width of [360, 1280]) {
+  test(`resultado e relatório em ${width}px`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 850 });
+    // Substitui o clipboard para não tocar na área de transferência da máquina.
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (value: string) => {
+            document.body.dataset.copied = value;
+          },
+        },
+      });
+    });
+    await page.goto("/#checkout");
+    await page.getByRole("button", { name: "Preencher exemplo" }).click();
+    await page.getByRole("button", { name: /Simular Pix/ }).click();
+    const result = page.getByRole("group", {
+      name: "Resultado da demonstração",
+    });
+    await expect(result).toBeFocused();
+    await expect(result).toContainText("Pro");
+    await expect(result).toContainText("99,90");
+    const code = await result
+      .getByLabel("Código Pix de demonstração")
+      .inputValue();
+    expect(code).toMatch(/^PIX-SEM-VALOR-DEMO-[A-F0-9]{10}$/);
+    await result.getByRole("button", { name: "Copiar código" }).click();
+    await expect(page.locator("body")).toHaveAttribute("data-copied", code);
+    await result.getByText("Dados técnicos da simulação").click();
+    await expect(result.locator("pre")).toContainText("local_demo");
+    await expect(result.locator("pre")).not.toContainText("ana@example.com");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page
+      .locator("#checkout")
+      .screenshot({ path: info.outputPath("resultado.png") });
+    const newTab = page.waitForEvent("popup");
+    await result.getByRole("link", { name: /Ver testes da gateway/ }).click();
+    const report = await newTab;
+    await report.setViewportSize({ width, height: 850 });
+    await expect(report.getByRole("heading", { level: 1 })).toHaveText(
+      "Testes da gateway",
+    );
+    await expect(report.locator("details")).toHaveCount(5);
+    await report.locator("summary").first().click();
+    await expect(report.getByText(/O primeiro envio/)).toBeVisible();
+    await expect(report.locator("body")).not.toContainText("example.com");
+    expect(
+      await report.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await report.screenshot({
+      path: info.outputPath("gateway.png"),
+      fullPage: true,
+    });
+    for (const target of [page, report]) {
+      const audit = await new AxeBuilder({ page: target })
+        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+        .analyze();
+      expect(
+        audit.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+      ).toEqual([]);
+    }
+    await report.close();
+    await expect(result).toBeVisible();
+    await result.getByRole("link", { name: "Alterar plano" }).click();
+    await page.getByRole("radio", { name: /Starter/ }).check();
+    await expect(result).toHaveCount(0);
+    await expect(page.getByLabel("E-mail")).toHaveValue("ana@example.com");
+    await expect(
+      page.getByRole("button", { name: /Simular Pix/ }),
+    ).toContainText("49,90");
+  });
+}

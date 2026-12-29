@@ -4,9 +4,10 @@ import { useState, type ReactNode } from "react";
 import { plans } from "../catalog";
 import { CheckoutBar, PlanPicker, SectionHeading } from "../components";
 import { Checkout } from "./checkout";
+import type { Attempt } from "@/payment/demo";
 
 export function Purchase({ children }: { children: ReactNode }) {
-  const [busy, setBusy] = useState(false);
+  const [attempt, setAttempt] = useState<Attempt>(null);
   const [planId, setPlanId] = useState(
     plans.find((plan) => plan.recommended)?.id ?? plans[0].id,
   );
@@ -33,13 +34,16 @@ export function Purchase({ children }: { children: ReactNode }) {
           <PlanPicker
             plans={plans}
             selectedId={plan.id}
-            onSelect={setPlanId}
-            disabled={busy}
+            onSelect={(id) => {
+              setAttempt(null);
+              setPlanId(id);
+            }}
+            disabled={attempt?.status === "loading"}
           />
         </section>
         <CheckoutBar plan={plan} />
       </div>
-      <Checkout plan={plan} onBusy={setBusy} />
+      <Checkout plan={plan} attempt={attempt} setAttempt={setAttempt} />
     </>
   );
 }
