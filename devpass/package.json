@@ -5,10 +5,14 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "serve out -l tcp://127.0.0.1:3000",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "6.0.1",
+    "@fontsource-variable/geist-mono": "6.0.1",
+    "@fontsource-variable/sora": "6.0.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -20,6 +24,8 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "prettier": "3.6.2",
+    "serve": "14.2.8",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

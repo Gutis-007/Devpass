@@ -52,7 +52,9 @@ export function CourseIntro({
       <p className="text-body-md text-on-surface-variant md:text-body-lg">
         {description}
       </p>
-      {actions && <div className="flex flex-wrap gap-4">{actions}</div>}
+      {actions && (
+        <div className="hidden flex-wrap gap-4 lg:flex">{actions}</div>
+      )}
       {children}
     </div>
   );
@@ -81,7 +83,7 @@ export function ProjectCard({
         aria-label="Exemplo de código"
         className="min-w-0 overflow-x-auto rounded-control bg-inverse-surface p-4 font-mono text-mono-sm leading-relaxed text-inverse-on-surface"
       >
-        <code>{code}</code>
+        <code className="whitespace-pre-wrap break-words">{code}</code>
       </pre>
       <dl className="grid grid-cols-2 gap-2">
         {facts.map(({ label, value }) => (

@@ -122,6 +122,10 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
+  html {
+    scroll-padding-block: 1.5rem 6rem;
+  }
+
   .dark {
     color-scheme: dark;
     --color-primary: #FFB59D;

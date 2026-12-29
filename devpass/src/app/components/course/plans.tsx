@@ -137,7 +137,7 @@ export function CheckoutBar({
   action?: ReactNode;
 }) {
   return (
-    <aside className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant bg-surface-container-lowest py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:static lg:rounded-card lg:border lg:bg-surface-container-low lg:p-6">
+    <aside className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant bg-surface-container-lowest px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:-mx-6 md:px-6 lg:static lg:mx-0 lg:rounded-card lg:border lg:bg-surface-container-low lg:py-4">
       <div
         className="flex items-center gap-3"
         aria-live="polite"
