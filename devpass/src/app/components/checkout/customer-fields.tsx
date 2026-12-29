@@ -16,7 +16,9 @@ export function CustomerFields({
         id="customer-name"
         name="name"
         label="Nome completo"
-        autoComplete="name"
+        autoComplete="off"
+        maxLength={100}
+        placeholder="Ex. Ana Souza"
         required
         error={errors.name}
       />
@@ -25,7 +27,9 @@ export function CustomerFields({
         name="email"
         label="E-mail"
         type="email"
-        autoComplete="email"
+        autoComplete="off"
+        maxLength={254}
+        placeholder="Ex. ana@example.com"
         required
         error={errors.email}
       />

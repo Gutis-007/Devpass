@@ -126,6 +126,12 @@
     scroll-padding-block: 1.5rem 6rem;
   }
 
+  @media (scripting: none) {
+    #checkout form {
+      display: none;
+    }
+  }
+
   .dark {
     color-scheme: dark;
     --color-primary: #FFB59D;

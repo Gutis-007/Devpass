@@ -1,15 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { course, plans } from "../catalog";
-import {
-  CheckoutBar,
-  OrderSummary,
-  PlanPicker,
-  SectionHeading,
-} from "../components";
+import { plans } from "../catalog";
+import { CheckoutBar, PlanPicker, SectionHeading } from "../components";
+import { Checkout } from "./checkout";
 
 export function Purchase({ children }: { children: ReactNode }) {
+  const [busy, setBusy] = useState(false);
   const [planId, setPlanId] = useState(
     plans.find((plan) => plan.recommended)?.id ?? plans[0].id,
   );
@@ -33,13 +30,16 @@ export function Purchase({ children }: { children: ReactNode }) {
               completo e o certificado digital.
             </p>
           </div>
-          <PlanPicker plans={plans} selectedId={plan.id} onSelect={setPlanId} />
+          <PlanPicker
+            plans={plans}
+            selectedId={plan.id}
+            onSelect={setPlanId}
+            disabled={busy}
+          />
         </section>
         <CheckoutBar plan={plan} />
       </div>
-      <section id="checkout">
-        <OrderSummary course={course} plan={plan} />
-      </section>
+      <Checkout plan={plan} onBusy={setBusy} />
     </>
   );
 }

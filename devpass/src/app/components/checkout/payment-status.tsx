@@ -4,7 +4,7 @@ import { Badge } from "../ui/badge";
 const states = {
   loading: "Iniciando pagamento…",
   started: "Pagamento iniciado",
-  pending: "Aguardando confirmação",
+  pending: "Pagamento iniciado • Pendente",
   success: "Pagamento aprovado",
   declined: "Pagamento recusado",
   failed: "Falha no pagamento",

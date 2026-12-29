@@ -105,14 +105,16 @@ export function PlanPicker({
   selectedId,
   onSelect,
   name,
+  disabled,
 }: {
   plans: Plan[];
   selectedId: string;
   onSelect: PlanCardProps["onSelect"];
   name?: string;
+  disabled?: boolean;
 }) {
   return (
-    <fieldset className="min-w-0">
+    <fieldset disabled={disabled} className="min-w-0 disabled:opacity-60">
       <legend className="sr-only">Escolha seu plano</legend>
       <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
         {plans.map((plan) => (

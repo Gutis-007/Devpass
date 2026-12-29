@@ -14,7 +14,7 @@ export function OrderSummary({
 }) {
   return (
     <Card className="grid gap-5">
-      <h2 className="text-headline-sm">Resumo do pedido</h2>
+      <h3 className="text-headline-sm">Resumo do pedido</h3>
       <div>
         <p className="text-title-md">{course}</p>
         <p className="text-body-md text-on-surface-variant">
